@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BSS.Core\BSS.Core.csproj" />
+    <ProjectReference Include="..\BSS.SequenceEngine\BSS.SequenceEngine.csproj" />
+  </ItemGroup>
+
+  <!-- Only a published app carries its own copy. A build uses the repository's folder; see SequenceFolder. -->
+  <ItemGroup>
+    <None Include="..\..\data\sequences\**\*.seq.yaml" LinkBase="data\sequences"
+          CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
