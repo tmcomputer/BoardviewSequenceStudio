@@ -1,0 +1,33 @@
+﻿name: BSS CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore & Build
+        run: dotnet build BoardviewSequenceStudio.sln --configuration Release
+
+      - name: Run Tests
+        run: dotnet test BoardviewSequenceStudio.sln --configuration Release --no-build
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Power Sequences
+        run: |
+          pip install pyyaml
+          python tools/validate_sequences.py

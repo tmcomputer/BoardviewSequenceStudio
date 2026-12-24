@@ -1,0 +1,15 @@
+﻿bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.brd
+*.fz
+*.asc
+*.tvw
+*.cad
+*.pdf
+__pycache__/
+*.pyc
+.pytest_cache/

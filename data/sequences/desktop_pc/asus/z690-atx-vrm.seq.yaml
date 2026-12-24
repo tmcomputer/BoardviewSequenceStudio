@@ -1,0 +1,23 @@
+﻿id: "seq.desktop_pc.asus.z690.rev1"
+schema_version: "1.0.0"
+metadata:
+  title: "ASUS Z690 ATX Standby & VRM Sequence"
+  device_class: "desktop_pc"
+  vendor: "asus"
+  platform: "z690"
+  generation: "alder-lake"
+  pcb_revision: "rev1.0"
+  inherits: null
+steps:
+  - step_id: "PC-01"
+    order: 10
+    state: "G3_5VSB"
+    name: "Nguồn chờ +5VSB"
+    rail_net: "+5VSB"
+    depends_on: []
+    checks:
+      voltage_dc: { min: 4.75, max: 5.25, nominal: 5.0, unit: "V" }
+    fault_branches:
+      - condition: "voltage_out_of_range"
+        severity: "rail_missing"
+        likely_causes: ["PSU lỗi 5VSB", "Chạm mạch LAN/USB standby"]

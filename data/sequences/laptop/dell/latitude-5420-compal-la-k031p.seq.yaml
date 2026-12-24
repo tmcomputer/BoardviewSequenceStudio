@@ -1,0 +1,23 @@
+﻿id: "seq.laptop.dell.la_k031p.rev1"
+schema_version: "1.0.0"
+metadata:
+  title: "Dell Latitude 5420 (LA-K031P) Power Sequence"
+  device_class: "laptop"
+  vendor: "dell"
+  platform: "la-k031p"
+  generation: "tiger-lake"
+  pcb_revision: "rev1.0"
+  inherits: null
+steps:
+  - step_id: "LAP-01"
+    order: 10
+    state: "S5"
+    name: "Nguồn chờ 3V/5V ALW"
+    rail_net: "+3VALW"
+    depends_on: []
+    checks:
+      voltage_dc: { min: 3.15, max: 3.45, nominal: 3.3, unit: "V" }
+    fault_branches:
+      - condition: "voltage_out_of_range"
+        severity: "rail_missing"
+        likely_causes: ["Chạm rail ALW", "Lỗi IC 3V/5V"]

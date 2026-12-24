@@ -1,0 +1,23 @@
+﻿id: "seq.vga.nvidia.ga106.rtx3060.rev1"
+schema_version: "1.0.0"
+metadata:
+  title: "RTX 3060 (GA106) Power Sequence"
+  device_class: "vga"
+  vendor: "nvidia"
+  platform: "ga106"
+  generation: "ampere"
+  pcb_revision: "PG190-SKU10"
+  inherits: null
+steps:
+  - step_id: "VGA-01"
+    order: 10
+    state: "PCIe_AUX"
+    name: "Nguồn 12V khe PCIe & 8-pin"
+    rail_net: "12V_IN"
+    depends_on: []
+    checks:
+      voltage_dc: { min: 11.4, max: 12.6, nominal: 12.0, unit: "V" }
+    fault_branches:
+      - condition: "resistance_lt_min"
+        severity: "critical_short"
+        likely_causes: ["Tụ lọc 12V chập", "MOSFET high-side VRM chập"]
