@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BSS.App.Wpf.ViewModels;
 
-public sealed partial class MainViewModel(SequenceLoader loader, string sequenceFolder) : ObservableObject
+public sealed partial class MainViewModel(SequenceLoader loader, string sequenceFolder, BoardViewModel boardview) : ObservableObject
 {
     [ObservableProperty]
     private IReadOnlyList<SequenceViewModel> _sequences = [];
@@ -18,14 +18,22 @@ public sealed partial class MainViewModel(SequenceLoader loader, string sequence
     [NotifyPropertyChangedFor(nameof(VisibleSteps))]
     private string _filterText = string.Empty;
 
+    /// <summary>The row chosen in the table; its rail is highlighted on the board.</summary>
+    [ObservableProperty]
+    private StepViewModel? _selectedStep;
+
     /// <summary>Load errors and skipped files; empty when all is well.</summary>
     [ObservableProperty]
     private string _messages = string.Empty;
 
     public string SequenceFolder => sequenceFolder;
 
+    public BoardViewModel Boardview => boardview;
+
     public IReadOnlyList<StepViewModel> VisibleSteps =>
         SelectedSequence?.Steps.Where(step => step.Matches(FilterText)).ToList() ?? [];
+
+    partial void OnSelectedStepChanged(StepViewModel? value) => Boardview.SelectedNet = value?.RailNet;
 
     /// <summary>Reads the folder again, keeping the selected file and the statuses already set.</summary>
     [RelayCommand]

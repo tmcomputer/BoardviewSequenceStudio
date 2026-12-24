@@ -16,6 +16,9 @@ public sealed class CanonicalBoard
         foreach (var net in Nets)
             if (!string.IsNullOrWhiteSpace(net.Name)) NetsByName[net.Name] = net;
     }
+
+    /// <summary>Names must be equal apart from case and surrounding spaces. Needs <see cref="RebuildIndex"/> first.</summary>
+    public BoardNet? FindNet(string name) => NetsByName.GetValueOrDefault(name.Trim());
 }
 public sealed record BoardNet(string Name, List<BoardPin> Pins);
 public sealed record BoardComponent(string RefDes, string? Footprint, double X, double Y, string Side, List<BoardPin> Pins);

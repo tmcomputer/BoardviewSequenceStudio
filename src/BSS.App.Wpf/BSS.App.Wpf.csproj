@@ -2,7 +2,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- SkiaSharp.Views.WPF has .NET 8 files only for this Windows version or later. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -10,10 +11,13 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- 3.119.2 is the last version with .NET 8 files; later ones fall back to .NET Framework (NU1701). -->
+    <PackageReference Include="SkiaSharp.Views.WPF" Version="3.119.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\BSS.Core\BSS.Core.csproj" />
+    <ProjectReference Include="..\BSS.Parsers\BSS.Parsers.csproj" />
     <ProjectReference Include="..\BSS.SequenceEngine\BSS.SequenceEngine.csproj" />
   </ItemGroup>
 

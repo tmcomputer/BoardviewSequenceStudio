@@ -18,7 +18,7 @@ public sealed class SequenceMatcher
             throw new InvalidOperationException("NetsByName is empty; call CanonicalBoard.RebuildIndex() before matching.");
 
         var steps = sequence.Steps
-            .Select(step => new StepMatch(step, board.NetsByName.GetValueOrDefault(step.RailNet.Trim())))
+            .Select(step => new StepMatch(step, board.FindNet(step.RailNet)))
             .ToList();
         return new SequenceMatchResult(sequence, steps);
     }
