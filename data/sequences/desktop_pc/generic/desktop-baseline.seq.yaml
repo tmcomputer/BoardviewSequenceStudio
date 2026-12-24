@@ -1,0 +1,34 @@
+﻿id: "seq.desktop_pc.generic.atx_baseline"
+schema_version: "1.0.0"
+metadata:
+  title: "Desktop Motherboard ATX Baseline"
+  device_class: "desktop_pc"
+  vendor: "generic"
+  platform: "atx"
+  pcb_revision: "1.0"
+  inherits: null
+steps:
+  - step_id: "PC-01"
+    order: 1
+    state: "S5"
+    name: "+5VSB Standby Rail"
+    rail_net: "+5VSB"
+    depends_on: []
+    checks:
+      voltage_dc: { min: 4.75, max: 5.25, nominal: 5.0, unit: "V" }
+  - step_id: "PC-02"
+    order: 2
+    state: "S0"
+    name: "PS_ON# Enable"
+    rail_net: "PS_ON#"
+    depends_on: ["PC-01"]
+    checks:
+      voltage_dc: { min: 0.0, max: 0.4, nominal: 0.0, unit: "V" }
+  - step_id: "PC-03"
+    order: 3
+    state: "S0"
+    name: "VCORE Rail"
+    rail_net: "VCORE"
+    depends_on: ["PC-02"]
+    checks:
+      voltage_dc: { min: 1.15, max: 1.35, nominal: 1.25, unit: "V" }

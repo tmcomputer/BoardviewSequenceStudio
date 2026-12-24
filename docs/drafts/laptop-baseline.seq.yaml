@@ -1,0 +1,34 @@
+﻿id: "seq.laptop.generic.s0_s5_baseline"
+schema_version: "1.0.0"
+metadata:
+  title: "Laptop Baseline Power Sequence (S5 -> S0)"
+  device_class: "laptop"
+  vendor: "generic"
+  platform: "s0-s5"
+  pcb_revision: "1.0"
+  inherits: null
+steps:
+  - step_id: "LAP-01"
+    order: 1
+    state: "S5"
+    name: "+3VS5 Standby Rail"
+    rail_net: "+3VS5"
+    depends_on: []
+    checks:
+      voltage_dc: { min: 3.15, max: 3.45, nominal: 3.3, unit: "V" }
+  - step_id: "LAP-02"
+    order: 2
+    state: "S3"
+    name: "SUSC_EC# Enable"
+    rail_net: "SUSC_EC#"
+    depends_on: ["LAP-01"]
+    checks:
+      voltage_dc: { min: 3.0, max: 3.6, nominal: 3.3, unit: "V" }
+  - step_id: "LAP-03"
+    order: 3
+    state: "S0"
+    name: "VCCIN Rail"
+    rail_net: "VCCIN"
+    depends_on: ["LAP-02"]
+    checks:
+      voltage_dc: { min: 1.7, max: 1.9, nominal: 1.8, unit: "V" }
