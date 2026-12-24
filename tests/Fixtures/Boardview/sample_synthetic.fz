@@ -1,0 +1,5 @@
+﻿# Synthetic FZ fixture (non-proprietary)
+HDR|BSS_FZ_SYNTH|1
+PART|U1|100|100|140|140
+PIN|U1|1|+3VS5|105|105
+PIN|U1|2|SUSC_EC#|115|105
