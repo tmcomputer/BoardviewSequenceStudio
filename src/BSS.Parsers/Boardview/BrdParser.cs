@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Security;
 using System.Text;
 using BSS.Core.Interfaces;
 using BSS.Core.Models;
@@ -16,7 +14,7 @@ namespace BSS.Parsers.Boardview;
 /// </remarks>
 public sealed class BrdParser : IBoardviewParser
 {
-    public const long MaxFileSizeBytes = 128L * 1024 * 1024;
+    public const long MaxFileSizeBytes = BoardText.MaxFileSizeBytes;
 
     /// <summary>Keeps a large file of bad lines from filling memory with warnings.</summary>
     private const int MaxWarnings = 1000;
@@ -35,35 +33,11 @@ public sealed class BrdParser : IBoardviewParser
         // Other formats use the same extensions, so the content has to match too.
         var header = Encoding.UTF8.GetString(headerBytes).TrimStart('\uFEFF');
         return header.Split('\r', '\n').Any(line =>
-            SplitFields(line) is [var keyword, _, ..] && keyword.ToUpperInvariant() is "BOARD" or "NET" or "PIN");
+            BoardText.SplitFields(line) is [var keyword, _, ..] && keyword.ToUpperInvariant() is "BOARD" or "NET" or "PIN");
     }
 
-    public async Task<ParseResult<CanonicalBoard>> ParseAsync(
-        string filePath, CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            await using var stream = new FileStream(
-                filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.Asynchronous);
-            if (stream.Length > MaxFileSizeBytes)
-            {
-                return ParseResult<CanonicalBoard>.Fail(
-                    "FILE_TOO_LARGE", $"File is {stream.Length} bytes; the limit is {MaxFileSizeBytes} bytes.");
-            }
-
-            using var reader = new StreamReader(stream, Encoding.UTF8);
-            return await ParseLinesAsync(reader, cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return ParseResult<CanonicalBoard>.Fail("FILE_NOT_FOUND", ex.Message);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException
-            or ArgumentException or NotSupportedException)
-        {
-            return ParseResult<CanonicalBoard>.Fail("READ_ERROR", ex.Message);
-        }
-    }
+    public Task<ParseResult<CanonicalBoard>> ParseAsync(string filePath, CancellationToken cancellationToken = default) =>
+        BoardText.ReadAsync(filePath, ParseLinesAsync, cancellationToken);
 
     private async Task<ParseResult<CanonicalBoard>> ParseLinesAsync(
         TextReader reader, CancellationToken cancellationToken)
@@ -81,7 +55,7 @@ public sealed class BrdParser : IBoardviewParser
         while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
         {
             lineNumber++;
-            var fields = SplitFields(line);
+            var fields = BoardText.SplitFields(line);
             if (fields.Length == 0)
             {
                 continue;
@@ -95,14 +69,14 @@ public sealed class BrdParser : IBoardviewParser
                     boardName = string.Join(' ', fields.Skip(1));
                     break;
                 case "NET" when fields.Length == 2:
-                    GetOrAddNet(nets, fields[1]);
+                    BoardText.GetOrAddNet(nets, fields[1]);
                     break;
                 case "PIN":
                     problem = TryParsePin(fields, out var pin);
                     if (pin is not null)
                     {
                         pins.Add(pin);
-                        GetOrAddNet(nets, pin.NetName).Pins.Add(pin);
+                        BoardText.GetOrAddNet(nets, pin.NetName).Pins.Add(pin);
                         if (!pinsByRefDes.TryGetValue(pin.ComponentRefDes, out var componentPins))
                         {
                             pinsByRefDes[pin.ComponentRefDes] = componentPins = [];
@@ -170,7 +144,7 @@ public sealed class BrdParser : IBoardviewParser
             return $"PIN needs 6 values, found {fields.Length - 1}";
         }
 
-        if (!TryParseCoordinate(fields[4], out var x) || !TryParseCoordinate(fields[5], out var y))
+        if (!BoardText.TryParseCoordinate(fields[4], out var x) || !BoardText.TryParseCoordinate(fields[5], out var y))
         {
             return "PIN has an invalid coordinate";
         }
@@ -185,29 +159,13 @@ public sealed class BrdParser : IBoardviewParser
         return null;
     }
 
-    private static bool TryParseCoordinate(string text, out double value) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
-
     /// <summary>
     /// The format has no component lines: the position is the middle of the pins, and the side is that of the first pin.
     /// </summary>
     private static BoardComponent CreateComponent(List<BoardPin> pins)
     {
-        var x = (pins.Min(pin => pin.X) / 2) + (pins.Max(pin => pin.X) / 2);
-        var y = (pins.Min(pin => pin.Y) / 2) + (pins.Max(pin => pin.Y) / 2);
+        var x = BoardText.Middle(pins.Min(pin => pin.X), pins.Max(pin => pin.X));
+        var y = BoardText.Middle(pins.Min(pin => pin.Y), pins.Max(pin => pin.Y));
         return new BoardComponent(pins[0].ComponentRefDes, null, x, y, pins[0].Side, pins);
     }
-
-    private static BoardNet GetOrAddNet(Dictionary<string, BoardNet> nets, string name)
-    {
-        if (!nets.TryGetValue(name, out var net))
-        {
-            nets[name] = net = new BoardNet(name, []);
-        }
-
-        return net;
-    }
-
-    private static string[] SplitFields(string line) =>
-        line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 }

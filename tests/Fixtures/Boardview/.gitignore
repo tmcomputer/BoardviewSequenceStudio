@@ -1,0 +1,2 @@
+# The root .gitignore blocks boardview files. Only list hand-made, non-proprietary fixtures here.
+!sample_synthetic.asc
