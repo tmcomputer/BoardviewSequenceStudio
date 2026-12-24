@@ -1,4 +1,4 @@
-﻿import json
+import json
 import sys
 from pathlib import Path
 
@@ -15,7 +15,7 @@ if not schema_path.exists():
     print("Missing schemas/power-sequence.schema.json", file=sys.stderr)
     sys.exit(1)
 
-schema = json.loads(schema_path.read_text(encoding="utf-8"))
+schema = json.loads(schema_path.read_text(encoding="utf-8-sig"))
 required_top = set(schema.get("required", []))
 required_meta = set(schema["properties"]["metadata"]["required"])
 allowed_classes = set(schema["properties"]["metadata"]["properties"]["device_class"]["enum"])
@@ -28,7 +28,7 @@ if not files:
 
 errors = []
 for f in files:
-    data = yaml.safe_load(f.read_text(encoding="utf-8"))
+    data = yaml.safe_load(f.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         errors.append(f"{f}: root must be mapping")
         continue
