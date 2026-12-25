@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <None Include="..\Fixtures\**\*.cad" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Fixtures\**\*.bv" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

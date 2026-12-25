@@ -1,0 +1,4 @@
+﻿# Synthetic BV fixture (non-proprietary)
+BV_HDR|SYNTH_BV|1
+PART|U2|210|110|250|150
+PIN|U2|1|+3VS5|215|115
