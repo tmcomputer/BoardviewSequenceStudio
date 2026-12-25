@@ -1,0 +1,5 @@
+﻿# Synthetic CAD fixture (non-proprietary)
+CAD_VER 1.0
+PART C1 50 50 70 70
+PIN C1 1 +12V_PEG 55 55
+PIN C1 2 PEX_VDD 65 55
