@@ -1,0 +1,4 @@
+﻿# Synthetic BDV fixture (non-proprietary)
+BDV|1|SYNTH
+COMP|Q1|120|200|140|220
+PIN|Q1|G|SUSC_EC#|125|205
